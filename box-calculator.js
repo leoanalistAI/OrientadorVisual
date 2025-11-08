@@ -1,5 +1,11 @@
-// --- Lógica de Combinação de Caixas ---
-// Calcula a melhor combinação de caixas para uma dada quantidade de itens.
+/**
+ * @description Calcula a combinação ideal de caixas para uma determinada quantidade de itens.
+ * Utiliza um algoritmo recursivo para encontrar todas as combinações possíveis e, em seguida,
+ * pontua cada uma delas para encontrar a melhor com base em um conjunto de regras de negócio.
+ * @param {number} qty - A quantidade de itens a serem alocados em caixas.
+ * @returns {Object} - Um objeto contendo a melhor combinação de caixas, o desperdício,
+ * o número total de caixas, e outras informações relevantes.
+ */
 function getBoxCombination(qty) {
   const caixas = CAIXAS_CONFIG; // Usa a configuração global de caixas.
 
@@ -53,8 +59,14 @@ function getBoxCombination(qty) {
   const BONUS_C7_31_PERFECT_FIT = -20;
   const BONUS_C7_WITH_C3_OR_C2 = -5;
 
-  // Função para pontuar cada combinação, priorizando as melhores.
-  // Um score menor indica uma combinação melhor.
+  /**
+   * @description Atribui uma pontuação a uma combinação de caixas. O objetivo é ranquear
+   * as combinações encontradas, onde um score menor representa uma combinação melhor.
+   * A pontuação é calculada com base em um sistema de penalidades e bônus que reflete
+   * as preferências de negócio (ex: minimizar desperdício, usar menos tipos de caixas, etc.).
+   * @param {Object} comb - O objeto da combinação a ser pontuado.
+   * @returns {number} - O score calculado para a combinação.
+   */
   function pontuar(comb) {
     const target = comb.originalTarget; // Obtém a quantidade original para este cálculo
     const isPedidoPequeno = target < 60; // Define se é um pedido pequeno
@@ -66,20 +78,29 @@ function getBoxCombination(qty) {
 
     let score = 0;
 
-    // Penalidades baseadas na complexidade e ociosidade.
+    // --- Penalidades Base ---
+    // 1. Penaliza por usar muitos tipos diferentes de caixas.
+    //    Objetivo: Manter a simplicidade na coleta e montagem.
     score += comb.tipos.size * PENALTY_PER_BOX_TYPE;
+    // 2. Penaliza pelo número total de caixas.
+    //    Objetivo: Preferir combinações com menos caixas no total.
     score += comb.caixas.length * PENALTY_PER_BOX;
+    // 3. Penaliza pela ociosidade (espaço não utilizado).
+    //    Objetivo: Encontrar a combinação que melhor se ajusta à quantidade.
     score += comb.ociosidade * PENALTY_PER_WASTED_ITEM;
 
-    // Bônus para combinações ideais.
+    // --- Bônus por Eficiência ---
+    // 1. Concede um bônus se apenas um tipo de caixa for usado (muito eficiente).
     if (comb.tipos.size === 1) score += BONUS_SINGLE_BOX_TYPE;
+    // 2. Concede um bônus se poucos tipos de caixas são usados e suas capacidades são próximas.
     else if (comb.tipos.size <= 2 && diferenca <= 6) score += BONUS_FEW_TYPES_SMALL_DIFFERENCE;
 
+    // 3. Bônus adicional para pedidos pequenos que têm uma boa combinação.
     if (comb.totalCap >= target && isPedidoPequeno && diferenca <= 6) {
       score += BONUS_SMALL_ORDER_GOOD_COMBINATION;
     }
 
-    // --- Novas regras de pontuação baseadas nas preferências do usuário ---
+    // --- Regras de Negócio Específicas (Preferências do Usuário) ---
     let hasC7_30 = false;
     let hasC7_31 = false;
     let hasC1 = false;
@@ -96,22 +117,23 @@ function getBoxCombination(qty) {
         if (box.type === 'C2') hasC2 = true;
     });
 
-    // Penalizar misturar C7_30 e C7_31 na mesma combinação (muito indesejável)
+    // 1. Penalidade muito alta para misturar os dois tipos de Caixa 7 (C7_30 e C7_31).
+    //    Isso efetivamente proíbe essa combinação.
     if (hasC7_30 && hasC7_31) {
         score += PENALTY_MIXING_C7_TYPES;
     }
 
-    // Penalizar C7 (qualquer tipo) com C1 ou C6
+    // 2. Penaliza combinações que misturam Caixa 7 com as caixas menores C1 ou C6.
     if ((hasC7_30 || hasC7_31) && (hasC1 || hasC6)) {
         score += PENALTY_C7_WITH_C1_OR_C6;
     }
 
-    // Bônus forte para C7_31 se resultar em ajuste perfeito (ociosidade zero)
+    // 3. Bônus significativo se a Caixa 7 de 31 itens resulta em um encaixe perfeito (sem ociosidade).
     if (hasC7_31 && comb.ociosidade === 0) {
         score += BONUS_C7_31_PERFECT_FIT;
     }
 
-    // Pequeno bônus para C7 (qualquer tipo) com C3 ou C2, se não houver C1/C6
+    // 4. Pequeno bônus para combinações que usam a Caixa 7 com as caixas médias C3 ou C2.
     if ((hasC7_30 || hasC7_31) && (hasC3 || hasC2) && !(hasC1 || hasC6)) {
         score += BONUS_C7_WITH_C3_OR_C2;
     }

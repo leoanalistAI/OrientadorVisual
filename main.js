@@ -19,13 +19,18 @@ let orientadores = []; // Array que armazenará os objetos dos orientadores
 let usedCombinationIndices = new Set(); // Conjunto para rastrear os índices das combinações de etiquetas já usadas
 
 // --- Funções de Persistência de Dados (localStorage) ---
-// Salva o array de orientadores no localStorage.
+/**
+ * @description Salva o array de orientadores no localStorage para persistir os dados entre sessões.
+ */
 function salvarOrientadores() {
   console.log("[salvarOrientadores] Salvando orientadores:", orientadores);
   localStorage.setItem(STORAGE_KEY, JSON.stringify(orientadores));
 }
 
-// Carrega os orientadores do localStorage.
+/**
+ * @description Carrega os orientadores salvos no localStorage. Se houver dados corrompidos,
+ * limpa o armazenamento para evitar erros.
+ */
 function carregarOrientadores() {
   console.log("[carregarOrientadores] Tentando carregar orientadores do localStorage.");
   const dadosSalvos = localStorage.getItem(STORAGE_KEY);
@@ -89,7 +94,12 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // --- Funções Principais da Aplicação ---
-// Adiciona um novo orientador à lista.
+/**
+ * @description Adiciona um novo orientador à lista. Valida os dados, atribui uma combinação
+ * de etiqueta única e calcula as caixas necessárias.
+ * @param {Event} event - O evento do formulário (pode ser nulo se os dados vierem do upload).
+ * @param {Object} dataFromUpload - Os dados do orientador vindos da planilha.
+ */
 function adicionarOrientador(event, dataFromUpload = null) {
   if (event) event.preventDefault(); // Previne o comportamento padrão do formulário (recarregar a página).
   console.log("[adicionarOrientador] Evento de submit capturado ou dados de upload.");
@@ -192,7 +202,9 @@ function adicionarOrientador(event, dataFromUpload = null) {
   }
 }
 
-// Limpa todos os dados e etiquetas.
+/**
+ * @description Limpa todos os dados da aplicação (orientadores, etiquetas usadas) após confirmação do usuário.
+ */
 function limparDados() {
   console.log("[limparDados] Limpando todos os dados e etiquetas.");
   showCustomConfirm("Tem certeza que deseja limpar TODOS os dados e etiquetas? Esta ação é irreversível.", () => {
@@ -209,6 +221,11 @@ function limparDados() {
 }
 
 // --- Funções de Upload de Planilha ---
+/**
+ * @description Processa o upload de um arquivo de planilha (.xlsx/.xls). Lê os dados,
+ * valida as informações de cada linha e adiciona os orientadores à lista.
+ * @param {Event} event - O evento de mudança do input de arquivo.
+ */
 function handleFileUpload(event) {
     const file = event.target.files[0];
     if (!file) {

@@ -1,5 +1,9 @@
 // --- Funções de Alerta ---
-// Exibe uma mensagem de alerta na tela.
+/**
+ * @description Exibe uma mensagem de alerta temporária na tela para feedback do usuário.
+ * @param {string} mensagem - A mensagem a ser exibida.
+ * @param {string} tipo - O tipo de alerta ('sucesso', 'erro', 'aviso', 'info'), que define sua cor.
+ */
 function mostrarAlerta(mensagem, tipo = "info") {
   console.log(`[mostrarAlerta] Mensagem: ${mensagem}, Tipo: ${tipo}`);
   alerta.textContent = mensagem;
@@ -22,7 +26,10 @@ function mostrarAlerta(mensagem, tipo = "info") {
   }
 }
 
-// Atualiza a tabela de orientadores na interface.
+/**
+ * @description Atualiza a tabela HTML que exibe a lista de orientadores, refletindo
+ * o estado atual do array `orientadores`.
+ */
 function updateLista() {
   console.log("[updateLista] Atualizando a lista de orientadores na tabela.");
   const tbody = document.querySelector("#listaOrientadores tbody");
@@ -78,7 +85,9 @@ function updateLista() {
 
 // --- Funções para Pré-visualização e Impressão de Etiquetas ---
 
-// Exibe uma pré-visualização da etiqueta para cada orientador.
+/**
+ * @description Renderiza as pré-visualizações das etiquetas para cada orientador na tela principal.
+ */
 function displayOrientadoresLabelsPreview() {
     console.log("[displayOrientadoresLabelsPreview] Atualizando as pré-visualizações das etiquetas.");
     orientadoresLabelsPreview.innerHTML = ""; // Limpa o container de pré-visualizações.
@@ -113,8 +122,10 @@ function displayOrientadoresLabelsPreview() {
     contador.textContent = `Total de orientadores: ${orientadores.length}`;
 }
 
-// Gera todas as etiquetas para impressão em um container oculto.
-// Esta função agora gera APENAS UMA ETIQUETA por orientador para a impressão de orientação.
+/**
+ * @description Prepara o conteúdo para impressão, gerando uma etiqueta de orientação
+ * para cada orientador em um container oculto que só é exibido na hora de imprimir.
+ */
 function generateAllLabelsForPrint() {
   console.log("[generateAllLabelsForPrint] Iniciando geração de todas as etiquetas para impressão (orientação).");
   printContainer.innerHTML = ""; // Limpa o container de impressão.
@@ -161,8 +172,14 @@ function generateAllLabelsForPrint() {
   console.log(`[generateAllLabelsForPrint] Geração de etiquetas para impressão concluída. Total: ${contadorEtiquetasGeradas}`);
 }
 
-// Desenha um único card de etiqueta em um container específico.
-// Agora recebe o objeto orientador completo e o caixaId opcional para o retângulo branco.
+/**
+ * @description Cria e desenha um card de etiqueta (com cabeçalho, corpo visual e rodapé)
+ * para um orientador específico e o anexa a um container (seja de pré-visualização ou impressão).
+ * @param {Object} orientador - O objeto completo do orientador.
+ * @param {Array} combinacao - A configuração da etiqueta visual a ser desenhada.
+ * @param {HTMLElement} targetContainer - O elemento HTML onde o card será inserido.
+ * @param {string|null} specificCaixaId - (Opcional) O ID da caixa a ser exibido na etiqueta.
+ */
 function desenharCard(orientador, combinacao, targetContainer, specificCaixaId = null) {
   console.log(`--- [desenharCard] INÍCIO para ${orientador.nome}, Combinação:`, combinacao, "---");
 
@@ -227,8 +244,12 @@ function desenharCard(orientador, combinacao, targetContainer, specificCaixaId =
   console.log(`--- [desenharCard] FIM para ${orientador.nome} ---`);
 }
 
-// --- Modal de Confirmação Customizado (Substitui confirm()) ---
-// Para substituir a função confirm() do navegador, que não é recomendada em iframes.
+/**
+ * @description Exibe um modal de confirmação customizado para ações destrutivas,
+ * como limpar dados ou excluir um orientador.
+ * @param {string} message - A mensagem a ser exibida no modal.
+ * @param {Function} onConfirm - A função de callback a ser executada se o usuário confirmar.
+ */
 function showCustomConfirm(message, onConfirm) {
   // Cria um elemento div para o modal
   const modal = document.createElement('div');

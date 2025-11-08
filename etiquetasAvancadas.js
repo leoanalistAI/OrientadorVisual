@@ -1,3 +1,20 @@
+// --- Configuração de Etiquetas Visuais Avançadas ---
+/**
+ * @description Este módulo gera dinamicamente uma lista de combinações de etiquetas visuais
+ * que podem ser atribuídas aos orientadores. O objetivo é criar um conjunto grande e variado
+ * de identificadores únicos para evitar repetições.
+ *
+ * A lógica funciona da seguinte forma:
+ * 1.  **Tipos de Componentes:** Define um conjunto base de componentes visuais, como círculos e
+ *     retângulos, cada um com uma cor e formato (`tipos`).
+ * 2.  **Geração de Combinações:** Cria sistematicamente diferentes combinações desses componentes:
+ *     - Elementos sozinhos (ex: um único círculo verde).
+ *     - Dois retângulos de cores diferentes, lado a lado.
+ *     - Um círculo com um retângulo de cor diferente sobreposto.
+ *     - Um círculo com dois retângulos de cores diferentes sobrepostos.
+ * 3.  **Exportação:** O resultado final é o array `etiquetasAvancadasConfig`, que contém
+ *     todas as combinações geradas, prontas para serem usadas pela aplicação.
+ */
 const etiquetasAvancadasConfig = (() => {
   // Define os tipos de componentes visuais (círculos, retângulos) com suas cores e formatos.
   const tipos = {
